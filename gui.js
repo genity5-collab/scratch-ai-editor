@@ -105270,34 +105270,19 @@ WebGlModal.propTypes = {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   setVm: () => (/* binding */ setVm)
 /* harmony export */ });
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 /* AI sync: loads ?project=<id> from the MCP server and reloads whenever the AI changes it.
    Added to the open-source Scratch GUI (AGPL-3.0). Source: see the link shown in the editor. */
 const API = typeof window !== 'undefined' && window.AI_API || '';
-const findVM = () => {
-  const root = document.getElementById('app') || document.body;
-  const key = Object.keys(root).find(k => k.startsWith('__reactContainer') || k.startsWith('_reactRootContainer'));
-  if (!key) return null;
-  const seen = new Set();
-  const stack = [root[key]];
-  while (stack.length) {
-    const f = stack.pop();
-    if (!f || seen.has(f)) continue;
-    seen.add(f);
-    const p = f.memoizedProps;
-    if (p && p.vm && typeof p.vm.loadProject === 'function') return p.vm;
-    if (f.child) stack.push(f.child);
-    if (f.sibling) stack.push(f.sibling);
-    if (f.stateNode && f.stateNode.store && f.stateNode.store.getState) {
-      const s = f.stateNode.store.getState();
-      if (s && s.scratchGui && s.scratchGui.vm) return s.scratchGui.vm;
-    }
-  }
-  return null;
+let theVm = null;
+const setVm = vm => {
+  theVm = vm;
 };
+const findVM = () => theVm;
 const banner = (text, err) => {
   let el = document.getElementById('ai-sync-banner');
   if (!el) {
@@ -105312,6 +105297,7 @@ const banner = (text, err) => {
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (() => {
   const id = new URLSearchParams(window.location.search).get('project');
   if (!id) return;
+  banner("AI sync: connecting to project \"".concat(id, "\"..."));
   let vm = null;
   let version = 0;
   let busy = false;
@@ -105321,7 +105307,10 @@ const banner = (text, err) => {
       busy = true;
       try {
         if (!vm) vm = findVM();
-        if (!vm) return;
+        if (!vm) {
+          banner('AI sync: waiting for editor...');
+          return;
+        }
         const v = yield (yield fetch("".concat(API, "/api/project/").concat(encodeURIComponent(id), "/version"))).json();
         if (v.version && v.version !== version) {
           const data = yield (yield fetch("".concat(API, "/api/project/").concat(encodeURIComponent(id)))).json();
@@ -116278,6 +116267,7 @@ const handleTelemetryModalOptOut = () => {
   react_dom__WEBPACK_IMPORTED_MODULE_1__.render(
   // important: this is checking whether `simulateScratchDesktop` is truthy, not just defined!
   simulateScratchDesktop ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0__.createElement(WrappedGui, {
+    onVmInit: _lib_ai_sync_js__WEBPACK_IMPORTED_MODULE_7__.setVm,
     canEditTitle: true,
     isScratchDesktop: true,
     showTelemetryModal: true,
@@ -116286,6 +116276,7 @@ const handleTelemetryModalOptOut = () => {
     onTelemetryModalOptIn: handleTelemetryModalOptIn,
     onTelemetryModalOptOut: handleTelemetryModalOptOut
   }) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0__.createElement(WrappedGui, {
+    onVmInit: _lib_ai_sync_js__WEBPACK_IMPORTED_MODULE_7__.setVm,
     canEditTitle: true,
     backpackVisible: true,
     showComingSoon: true,
