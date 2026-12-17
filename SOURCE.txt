@@ -1,0 +1,1 @@
+AI Block Studio build output. Source: https://github.com/genity5-collab/scratch-ai-editor (AGPL-3.0)
