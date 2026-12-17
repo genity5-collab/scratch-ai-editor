@@ -2,27 +2,11 @@
    Added to the open-source Scratch GUI (AGPL-3.0). Source: see the link shown in the editor. */
 const API = (typeof window !== 'undefined' && window.AI_API) || '';
 
-const findVM = () => {
-    const root = document.getElementById('app') || document.body;
-    const key = Object.keys(root).find(k => k.startsWith('__reactContainer') || k.startsWith('_reactRootContainer'));
-    if (!key) return null;
-    const seen = new Set();
-    const stack = [root[key]];
-    while (stack.length) {
-        const f = stack.pop();
-        if (!f || seen.has(f)) continue;
-        seen.add(f);
-        const p = f.memoizedProps;
-        if (p && p.vm && typeof p.vm.loadProject === 'function') return p.vm;
-        if (f.child) stack.push(f.child);
-        if (f.sibling) stack.push(f.sibling);
-        if (f.stateNode && f.stateNode.store && f.stateNode.store.getState) {
-            const s = f.stateNode.store.getState();
-            if (s && s.scratchGui && s.scratchGui.vm) return s.scratchGui.vm;
-        }
-    }
-    return null;
+let theVm = null;
+export const setVm = vm => {
+    theVm = vm;
 };
+const findVM = () => theVm;
 
 const banner = (text, err) => {
     let el = document.getElementById('ai-sync-banner');
@@ -39,6 +23,7 @@ const banner = (text, err) => {
 export default () => {
     const id = new URLSearchParams(window.location.search).get('project');
     if (!id) return;
+    banner(`AI sync: connecting to project "${id}"...`);
     let vm = null;
     let version = 0;
     let busy = false;
@@ -47,7 +32,10 @@ export default () => {
         busy = true;
         try {
             if (!vm) vm = findVM();
-            if (!vm) return;
+            if (!vm) {
+                banner('AI sync: waiting for editor...');
+                return;
+            }
             const v = await (await fetch(`${API}/api/project/${encodeURIComponent(id)}/version`)).json();
             if (v.version && v.version !== version) {
                 const data = await (await fetch(`${API}/api/project/${encodeURIComponent(id)}`)).json();

@@ -6,7 +6,7 @@ import AppStateHOC from '../lib/app-state-hoc.jsx';
 import GUI from '../containers/gui.jsx';
 import HashParserHOC from '../lib/hash-parser-hoc.jsx';
 import log from '../lib/log.js';
-import startAiSync from '../lib/ai-sync.js';
+import startAiSync, {setVm} from '../lib/ai-sync.js';
 
 const onClickLogo = () => {
     window.location = 'https://github.com/genity5-collab/scratch-ai-editor';
@@ -66,6 +66,7 @@ export default appTarget => {
         // important: this is checking whether `simulateScratchDesktop` is truthy, not just defined!
         simulateScratchDesktop ?
             <WrappedGui
+                onVmInit={setVm}
                 canEditTitle
                 isScratchDesktop
                 showTelemetryModal
@@ -75,6 +76,7 @@ export default appTarget => {
                 onTelemetryModalOptOut={handleTelemetryModalOptOut}
             /> :
             <WrappedGui
+                onVmInit={setVm}
                 canEditTitle
                 backpackVisible
                 showComingSoon
