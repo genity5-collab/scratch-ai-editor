@@ -10,7 +10,7 @@
   <script defer src="player.js"></script></head>
   <body>
     
-  <script>window.AI_API = (new URLSearchParams(location.search).get('api')) || 'https://scratch-ai-mcp.onrender.com';</script>
+  <script>window.AI_API = (function () { var d = 'https://scratch-ai-mcp.onrender.com', a = new URLSearchParams(location.search).get('api'); return (a === 'http://localhost:3000' || a === d) ? a : d; })();</script>
     <div style="position:fixed;right:8px;bottom:8px;z-index:99998;font:11px system-ui,sans-serif;background:#1d1d2e;color:#fff;padding:4px 8px;border-radius:6px">
       Based on the open-source Scratch GUI (AGPL-3.0). Not affiliated with MIT or the Scratch Foundation.
       <a style="color:#9ad" href="https://github.com/genity5-collab/scratch-ai-editor">Source code</a></div>

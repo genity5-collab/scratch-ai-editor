@@ -105349,12 +105349,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   getVm: () => (/* binding */ getVm),
 /* harmony export */   setVm: () => (/* binding */ setVm)
 /* harmony export */ });
+/* harmony import */ var _storage__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./storage */ "./src/lib/storage.js");
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 /* AI sync: loads ?project=<id> from the MCP server and reloads whenever the AI changes it.
    Added to the open-source Scratch GUI (AGPL-3.0). Source: see the link shown in the editor. */
 const API = typeof window !== 'undefined' && window.AI_API || '';
+
 let theVm = null;
+let theProject = '';
 const setVm = vm => {
   theVm = vm;
 };
@@ -105374,6 +105377,12 @@ const banner = (text, err) => {
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (() => {
   const id = new URLSearchParams(window.location.search).get('project');
   if (!id) return;
+  theProject = id;
+  // Serve this project's own artwork (costumes/backdrops) from the AI server, ahead of the official store.
+  const cfg = asset => ({
+    url: "".concat(API, "/api/asset/").concat(encodeURIComponent(theProject), "/").concat(asset.assetId, ".").concat(asset.dataFormat)
+  });
+  _storage__WEBPACK_IMPORTED_MODULE_0__["default"].addWebStore([_storage__WEBPACK_IMPORTED_MODULE_0__["default"].AssetType.ImageVector], cfg);
   banner("AI sync: connecting to project \"".concat(id, "\"..."));
   let vm = null;
   let version = 0;
