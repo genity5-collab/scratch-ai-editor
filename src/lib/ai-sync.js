@@ -6,6 +6,7 @@ let theVm = null;
 export const setVm = vm => {
     theVm = vm;
 };
+export const getVm = () => theVm;
 const findVM = () => theVm;
 
 const banner = (text, err) => {

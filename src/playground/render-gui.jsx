@@ -7,6 +7,7 @@ import GUI from '../containers/gui.jsx';
 import HashParserHOC from '../lib/hash-parser-hoc.jsx';
 import log from '../lib/log.js';
 import startAiSync, {setVm} from '../lib/ai-sync.js';
+import startAiMobile from '../lib/ai-mobile.js';
 
 const onClickLogo = () => {
     window.location = 'https://github.com/genity5-collab/scratch-ai-editor';
@@ -86,4 +87,5 @@ export default appTarget => {
             />,
         appTarget);
     startAiSync();
+    startAiMobile();
 };
