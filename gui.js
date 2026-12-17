@@ -105261,6 +105261,81 @@ WebGlModal.propTypes = {
 
 /***/ },
 
+/***/ "./src/lib/ai-mobile.js"
+/*!******************************!*\
+  !*** ./src/lib/ai-mobile.js ***!
+  \******************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _mobile_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./mobile.css */ "./src/lib/mobile.css");
+/* harmony import */ var _ai_sync_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ai-sync.js */ "./src/lib/ai-sync.js");
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+/* Phone layout controller: one pane at a time, bottom tab bar, big run/stop buttons. */
+
+
+const PANES = [['blocks', '🧩', 'Blocks'], ['stage', '🎮', 'Stage'], ['sprites', '🐱', 'Sprites']];
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (() => {
+  const mq = window.matchMedia('(max-width: 800px)');
+  const bar = document.createElement('div');
+  bar.id = 'ai-mobile-bar';
+  const setPane = name => {
+    document.body.dataset.pane = name;
+    bar.querySelectorAll('button[data-pane]').forEach(b => b.classList.toggle('on', b.dataset.pane === name));
+    // Blockly needs a resize when its container becomes visible
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+  };
+  PANES.forEach(_ref => {
+    let _ref2 = _slicedToArray(_ref, 3),
+      id = _ref2[0],
+      icon = _ref2[1],
+      label = _ref2[2];
+    const b = document.createElement('button');
+    b.dataset.pane = id;
+    b.innerHTML = "<span>".concat(icon, "</span>").concat(label);
+    b.addEventListener('click', () => setPane(id));
+    bar.appendChild(b);
+  });
+  const run = document.createElement('button');
+  run.className = 'go';
+  run.innerHTML = '<span>▶</span>Run';
+  run.addEventListener('click', () => {
+    const vm = (0,_ai_sync_js__WEBPACK_IMPORTED_MODULE_1__.getVm)();
+    if (!vm) return;
+    vm.start();
+    vm.greenFlag();
+    setPane('stage');
+  });
+  const stop = document.createElement('button');
+  stop.className = 'stop';
+  stop.innerHTML = '<span>■</span>Stop';
+  stop.addEventListener('click', () => {
+    const vm = (0,_ai_sync_js__WEBPACK_IMPORTED_MODULE_1__.getVm)();
+    if (vm) vm.stopAll();
+  });
+  bar.appendChild(run);
+  bar.appendChild(stop);
+  document.body.appendChild(bar);
+  const apply = () => {
+    document.body.classList.toggle('ai-mobile', mq.matches);
+    if (mq.matches && !document.body.dataset.pane) setPane('stage');
+    window.dispatchEvent(new Event('resize'));
+  };
+  mq.addEventListener('change', apply);
+  apply();
+});
+
+/***/ },
+
 /***/ "./src/lib/ai-sync.js"
 /*!****************************!*\
   !*** ./src/lib/ai-sync.js ***!
@@ -105271,6 +105346,7 @@ WebGlModal.propTypes = {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   getVm: () => (/* binding */ getVm),
 /* harmony export */   setVm: () => (/* binding */ setVm)
 /* harmony export */ });
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -105282,6 +105358,7 @@ let theVm = null;
 const setVm = vm => {
   theVm = vm;
 };
+const getVm = () => theVm;
 const findVM = () => theVm;
 const banner = (text, err) => {
   let el = document.getElementById('ai-sync-banner');
@@ -116213,6 +116290,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _lib_hash_parser_hoc_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../lib/hash-parser-hoc.jsx */ "./src/lib/hash-parser-hoc.jsx");
 /* harmony import */ var _lib_log_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../lib/log.js */ "./src/lib/log.js");
 /* harmony import */ var _lib_ai_sync_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../lib/ai-sync.js */ "./src/lib/ai-sync.js");
+/* harmony import */ var _lib_ai_mobile_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../lib/ai-mobile.js */ "./src/lib/ai-mobile.js");
+
 
 
 
@@ -116285,6 +116364,7 @@ const handleTelemetryModalOptOut = () => {
     onClickLogo: onClickLogo
   }), appTarget);
   (0,_lib_ai_sync_js__WEBPACK_IMPORTED_MODULE_7__["default"])();
+  (0,_lib_ai_mobile_js__WEBPACK_IMPORTED_MODULE_8__["default"])();
 });
 
 /***/ },
@@ -127995,6 +128075,36 @@ ___CSS_LOADER_EXPORT___.locals = {
 	"faqLinkText": "webgl-modal_faq-link-text_Z8kUs",
 	"faq-link": "webgl-modal_faq-link_ivn-4",
 	"faqLink": "webgl-modal_faq-link_ivn-4"
+};
+module.exports = ___CSS_LOADER_EXPORT___;
+
+
+/***/ },
+
+/***/ "./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[7].use[2]!./src/lib/mobile.css"
+/*!********************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[7].use[2]!./src/lib/mobile.css ***!
+  \********************************************************************************************************************************************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+// Imports
+var ___CSS_LOADER_API_SOURCEMAP_IMPORT___ = __webpack_require__(/*! ../../node_modules/css-loader/dist/runtime/cssWithMappingToString.js */ "./node_modules/css-loader/dist/runtime/cssWithMappingToString.js");
+var ___CSS_LOADER_API_IMPORT___ = __webpack_require__(/*! ../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+var ___CSS_LOADER_EXPORT___ = ___CSS_LOADER_API_IMPORT___(___CSS_LOADER_API_SOURCEMAP_IMPORT___);
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "/* Phone layer for AI Block Studio. Only active under 800px wide. */\n@media (max-width: 800px) {\n  html, body { -ms-scroll-chaining: none; overscroll-behavior: none; touch-action: manipulation; }\n  body.mobile_ai-mobile_qANid [class*=\"gui_body-wrapper\"] { min-width: 0 !important; height: calc(100dvh - 3rem - 56px) !important; }\n  body.mobile_ai-mobile_qANid [class*=\"gui_flex-wrapper\"] { min-width: 0 !important; display: block !important; }\n  body.mobile_ai-mobile_qANid [class*=\"gui_editor-wrapper\"], body.mobile_ai-mobile_qANid [class*=\"gui_stage-and-target-wrapper\"] {\n    width: 100% !important; max-width: 100% !important; height: 100% !important; flex-basis: auto !important; padding: 0 !important; display: none !important;\n  }\n  /* show one pane at a time */\n  body.mobile_ai-mobile_qANid[data-pane=\"blocks\"] [class*=\"gui_editor-wrapper\"] { display: flex !important; }\n  body.mobile_ai-mobile_qANid[data-pane=\"stage\"] [class*=\"gui_stage-and-target-wrapper\"] { display: flex !important; overflow-y: auto; }\n  body.mobile_ai-mobile_qANid[data-pane=\"sprites\"] [class*=\"gui_stage-and-target-wrapper\"] { display: flex !important; overflow-y: auto; }\n  /* sprites pane: hide the stage, keep the sprite list big */\n  body.mobile_ai-mobile_qANid[data-pane=\"sprites\"] [class*=\"stage-wrapper_stage-wrapper\"] { display: none !important; }\n  body.mobile_ai-mobile_qANid[data-pane=\"stage\"] [class*=\"gui_target-wrapper\"] { display: none !important; }\n  /* make the stage fill the width */\n  body.mobile_ai-mobile_qANid [class*=\"stage-wrapper_stage-canvas-wrapper\"], body.mobile_ai-mobile_qANid [class*=\"stage_stage_\"] { max-width: 100vw; }\n  /* hide cramped desktop menu items; keep the essentials */\n  body.mobile_ai-mobile_qANid [class*=\"menu-bar_menu-bar-item\"][class*=\"menu-bar_hoverable\"] { padding: 0 0.6rem; }\n  body.mobile_ai-mobile_qANid [class*=\"menu-bar_account-info-group\"], body.mobile_ai-mobile_qANid [class*=\"menu-bar_feedback-link\"],\n  body.mobile_ai-mobile_qANid [class*=\"menu-bar_coming-soon\"], body.mobile_ai-mobile_qANid [class*=\"menu-bar_tutorials\"] { display: none !important; }\n  /* bigger tap targets in the block palette */\n  body.mobile_ai-mobile_qANid .mobile_blocklyFlyout_RfTEv .mobile_blocklyBlockCanvas_ywOr\\+ { transform-origin: 0 0; }\n  body.mobile_ai-mobile_qANid [class*=\"blocks_blocks\"] .mobile_blocklyToolboxDiv_dSUJK { min-width: 64px; }\n  body.mobile_ai-mobile_qANid [class*=\"tab_tab\"] { font-size: 0.8rem; padding: 0.4rem 0.2rem; }\n}\n#mobile_ai-mobile-bar_w35SI { display: none; }\n@media (max-width: 800px) {\n  #mobile_ai-mobile-bar_w35SI {\n    display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 99990;\n    background: #1d1d2e; border-top: 1px solid #3a3a55; padding-bottom: env(safe-area-inset-bottom);\n  }\n  #mobile_ai-mobile-bar_w35SI button {\n    flex: 1; border: 0; background: transparent; color: #cfd0e6; font: 600 13px system-ui, sans-serif; cursor: pointer;\n    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px;\n  }\n  #mobile_ai-mobile-bar_w35SI button.mobile_on_EXxfK { color: #fff; background: #4c97ff; }\n  #mobile_ai-mobile-bar_w35SI button.mobile_go_agDZz { color: #fff; background: #0fbd8c; }\n  #mobile_ai-mobile-bar_w35SI button.mobile_stop_op-Lx { color: #fff; background: #e64d4d; }\n  #mobile_ai-mobile-bar_w35SI span { font-size: 18px; line-height: 1; }\n}\n", "",{"version":3,"sources":["webpack://./src/lib/mobile.css"],"names":[],"mappings":"AAAA,mEAAmE;AACnE;EACE,aAAa,yBAAyB,EAAzB,yBAAyB,EAAE,0BAA0B,EAAE;EACpE,0DAA6C,uBAAuB,EAAE,6CAA6C,EAAE;EACrH,0DAA6C,uBAAuB,EAAE,yBAAyB,EAAE;EACjG;IACE,sBAAsB,EAAE,0BAA0B,EAAE,uBAAuB,EAAE,2BAA2B,EAAE,qBAAqB,EAAE,wBAAwB;EAC3J;EACA,4BAA4B;EAC5B,gFAAmE,wBAAwB,EAAE;EAC7F,yFAA4E,wBAAwB,EAAE,gBAAgB,EAAE;EACxH,2FAA8E,wBAAwB,EAAE,gBAAgB,EAAE;EAC1H,2DAA2D;EAC3D,0FAA6E,wBAAwB,EAAE;EACvG,+EAAkE,wBAAwB,EAAE;EAC5F,kCAAkC;EAClC,iIAAuG,gBAAgB,EAAE;EACzH,yDAAyD;EACzD,6FAAgF,iBAAiB,EAAE;EACnG;2HAC+F,wBAAwB,EAAE;EACzH,4CAA4C;EAC5C,4FAAoD,qBAAqB,EAAE;EAC3E,uFAA6D,eAAe,EAAE;EAC9E,iDAAoC,iBAAiB,EAAE,sBAAsB,EAAE;AACjF;AACA,8BAAiB,aAAa,EAAE;AAChC;EACE;IACE,aAAa,EAAE,eAAe,EAAE,OAAO,EAAE,QAAQ,EAAE,SAAS,EAAE,YAAY,EAAE,cAAc;IAC1F,mBAAmB,EAAE,6BAA6B,EAAE,2CAA2C;EACjG;EACA;IACE,OAAO,EAAE,SAAS,EAAE,uBAAuB,EAAE,cAAc,EAAE,oCAAoC,EAAE,eAAe;IAClH,aAAa,EAAE,sBAAsB,EAAE,mBAAmB,EAAE,uBAAuB,EAAE,QAAQ,EAAE,gBAAgB;EACjH;EACA,qDAA2B,WAAW,EAAE,mBAAmB,EAAE;EAC7D,qDAA2B,WAAW,EAAE,mBAAmB,EAAE;EAC7D,uDAA6B,WAAW,EAAE,mBAAmB,EAAE;EAC/D,mCAAsB,eAAe,EAAE,cAAc,EAAE;AACzD","sourcesContent":["/* Phone layer for AI Block Studio. Only active under 800px wide. */\n@media (max-width: 800px) {\n  html, body { overscroll-behavior: none; touch-action: manipulation; }\n  body.ai-mobile [class*=\"gui_body-wrapper\"] { min-width: 0 !important; height: calc(100dvh - 3rem - 56px) !important; }\n  body.ai-mobile [class*=\"gui_flex-wrapper\"] { min-width: 0 !important; display: block !important; }\n  body.ai-mobile [class*=\"gui_editor-wrapper\"], body.ai-mobile [class*=\"gui_stage-and-target-wrapper\"] {\n    width: 100% !important; max-width: 100% !important; height: 100% !important; flex-basis: auto !important; padding: 0 !important; display: none !important;\n  }\n  /* show one pane at a time */\n  body.ai-mobile[data-pane=\"blocks\"] [class*=\"gui_editor-wrapper\"] { display: flex !important; }\n  body.ai-mobile[data-pane=\"stage\"] [class*=\"gui_stage-and-target-wrapper\"] { display: flex !important; overflow-y: auto; }\n  body.ai-mobile[data-pane=\"sprites\"] [class*=\"gui_stage-and-target-wrapper\"] { display: flex !important; overflow-y: auto; }\n  /* sprites pane: hide the stage, keep the sprite list big */\n  body.ai-mobile[data-pane=\"sprites\"] [class*=\"stage-wrapper_stage-wrapper\"] { display: none !important; }\n  body.ai-mobile[data-pane=\"stage\"] [class*=\"gui_target-wrapper\"] { display: none !important; }\n  /* make the stage fill the width */\n  body.ai-mobile [class*=\"stage-wrapper_stage-canvas-wrapper\"], body.ai-mobile [class*=\"stage_stage_\"] { max-width: 100vw; }\n  /* hide cramped desktop menu items; keep the essentials */\n  body.ai-mobile [class*=\"menu-bar_menu-bar-item\"][class*=\"menu-bar_hoverable\"] { padding: 0 0.6rem; }\n  body.ai-mobile [class*=\"menu-bar_account-info-group\"], body.ai-mobile [class*=\"menu-bar_feedback-link\"],\n  body.ai-mobile [class*=\"menu-bar_coming-soon\"], body.ai-mobile [class*=\"menu-bar_tutorials\"] { display: none !important; }\n  /* bigger tap targets in the block palette */\n  body.ai-mobile .blocklyFlyout .blocklyBlockCanvas { transform-origin: 0 0; }\n  body.ai-mobile [class*=\"blocks_blocks\"] .blocklyToolboxDiv { min-width: 64px; }\n  body.ai-mobile [class*=\"tab_tab\"] { font-size: 0.8rem; padding: 0.4rem 0.2rem; }\n}\n#ai-mobile-bar { display: none; }\n@media (max-width: 800px) {\n  #ai-mobile-bar {\n    display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 99990;\n    background: #1d1d2e; border-top: 1px solid #3a3a55; padding-bottom: env(safe-area-inset-bottom);\n  }\n  #ai-mobile-bar button {\n    flex: 1; border: 0; background: transparent; color: #cfd0e6; font: 600 13px system-ui, sans-serif; cursor: pointer;\n    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px;\n  }\n  #ai-mobile-bar button.on { color: #fff; background: #4c97ff; }\n  #ai-mobile-bar button.go { color: #fff; background: #0fbd8c; }\n  #ai-mobile-bar button.stop { color: #fff; background: #e64d4d; }\n  #ai-mobile-bar span { font-size: 18px; line-height: 1; }\n}\n"],"sourceRoot":""}]);
+// Exports
+___CSS_LOADER_EXPORT___.locals = {
+	"ai-mobile": "mobile_ai-mobile_qANid",
+	"aiMobile": "mobile_ai-mobile_qANid",
+	"blocklyFlyout": "mobile_blocklyFlyout_RfTEv",
+	"blocklyBlockCanvas": "mobile_blocklyBlockCanvas_ywOr+",
+	"blocklyToolboxDiv": "mobile_blocklyToolboxDiv_dSUJK",
+	"ai-mobile-bar": "mobile_ai-mobile-bar_w35SI",
+	"aiMobileBar": "mobile_ai-mobile-bar_w35SI",
+	"on": "mobile_on_EXxfK",
+	"go": "mobile_go_agDZz",
+	"stop": "mobile_stop_op-Lx"
 };
 module.exports = ___CSS_LOADER_EXPORT___;
 
@@ -376051,6 +376161,63 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 
        /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_webgl_modal_css__WEBPACK_IMPORTED_MODULE_6___default()) && (_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_webgl_modal_css__WEBPACK_IMPORTED_MODULE_6___default().locals) ? (_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_webgl_modal_css__WEBPACK_IMPORTED_MODULE_6___default().locals) : undefined);
+
+
+/***/ },
+
+/***/ "./src/lib/mobile.css"
+/*!****************************!*\
+  !*** ./src/lib/mobile.css ***!
+  \****************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../node_modules/style-loader/dist/runtime/styleDomAPI.js */ "./node_modules/style-loader/dist/runtime/styleDomAPI.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../node_modules/style-loader/dist/runtime/insertBySelector.js */ "./node_modules/style-loader/dist/runtime/insertBySelector.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js */ "./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! !../../node_modules/style-loader/dist/runtime/insertStyleElement.js */ "./node_modules/style-loader/dist/runtime/insertStyleElement.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! !../../node_modules/style-loader/dist/runtime/styleTagTransform.js */ "./node_modules/style-loader/dist/runtime/styleTagTransform.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! !!../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[7].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[7].use[2]!./mobile.css */ "./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[7].use[2]!./src/lib/mobile.css");
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony reexport (unknown) */ var __WEBPACK_REEXPORT_OBJECT__ = {};
+/* harmony reexport (unknown) */ for(const __WEBPACK_IMPORT_KEY__ in _node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6__) if(__WEBPACK_IMPORT_KEY__ !== "default") __WEBPACK_REEXPORT_OBJECT__[__WEBPACK_IMPORT_KEY__] = () => _node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6__[__WEBPACK_IMPORT_KEY__]
+/* harmony reexport (unknown) */ __webpack_require__.d(__webpack_exports__, __WEBPACK_REEXPORT_OBJECT__);
+
+      
+      
+      
+      
+      
+      
+      
+      
+      
+
+var options = {};
+
+options.styleTagTransform = (_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default());
+options.setAttributes = (_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default());
+options.insert = _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default().bind(null, "head");
+options.domAPI = (_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default());
+options.insertStyleElement = (_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default());
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()((_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6___default()), options);
+
+
+
+
+       /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6___default()) && (_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6___default().locals) ? (_node_modules_css_loader_dist_cjs_js_ruleSet_1_rules_7_use_1_node_modules_postcss_loader_dist_cjs_js_ruleSet_1_rules_7_use_2_mobile_css__WEBPACK_IMPORTED_MODULE_6___default().locals) : undefined);
 
 
 /***/ },
