@@ -2,7 +2,10 @@
    Added to the open-source Scratch GUI (AGPL-3.0). Source: see the link shown in the editor. */
 const API = (typeof window !== 'undefined' && window.AI_API) || '';
 
+import storage from './storage';
+
 let theVm = null;
+let theProject = '';
 export const setVm = vm => {
     theVm = vm;
 };
@@ -24,6 +27,10 @@ const banner = (text, err) => {
 export default () => {
     const id = new URLSearchParams(window.location.search).get('project');
     if (!id) return;
+    theProject = id;
+    // Serve this project's own artwork (costumes/backdrops) from the AI server, ahead of the official store.
+    const cfg = asset => ({url: `${API}/api/asset/${encodeURIComponent(theProject)}/${asset.assetId}.${asset.dataFormat}`});
+    storage.addWebStore([storage.AssetType.ImageVector], cfg);
     banner(`AI sync: connecting to project "${id}"...`);
     let vm = null;
     let version = 0;
